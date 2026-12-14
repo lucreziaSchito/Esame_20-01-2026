@@ -8,7 +8,10 @@ class Controller:
         self._model = model
 
     def handle_create_graph(self, e):
-        pass
+        if self._view.txtNumAlbumMin.value == "" :
+            self._view.show_alert("Inserire un numero di album adeguato (intero maggiore di zero)")
+        grafo = self._model.build_graph(self._view.txtNumAlbumMin.value)
+        print(grafo) ##
 
     def handle_connected_artists(self, e):
         pass

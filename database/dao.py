@@ -1,5 +1,8 @@
 from database.DB_connect import DBConnect
 from model.artist import Artist
+from model.album import Album
+from model.track import Track
+
 
 class DAO:
 
@@ -10,13 +13,55 @@ class DAO:
         result = []
         cursor = conn.cursor(dictionary=True)
         query = """
-                SELECT *
-                FROM artist a
+                SELECT a.id, a.name, COUNT(*) AS count
+                FROM artist a, album b
+                WHERE a.id = b.artist_id 
+                GROUP BY a.id, a.name
                 """
         cursor.execute(query)
         for row in cursor:
-            artist = Artist(id=row['id'], name=row['name'])
+            artist = Artist(id=row['id'], name=row['name'], counter=row['count'])
             result.append(artist)
+        cursor.close()
+        conn.close()
+        return result
+
+    @staticmethod
+    def get_all_albums(dizionario_artisti):
+
+        conn = DBConnect.get_connection()
+        result = []
+        cursor = conn.cursor(dictionary=True)
+        query = """
+                    SELECT *
+                    FROM album
+                    """
+        cursor.execute(query)
+        for row in cursor:
+            artist = dizionario_artisti[row["artist_id"]]
+            album = Album(row['id'], row['title'], artist)
+            result.append(album)
+        cursor.close()
+        conn.close()
+        return result
+
+
+
+    @staticmethod
+    def get_all_tracks(dizionario_album):
+
+        conn = DBConnect.get_connection()
+        result = []
+        cursor = conn.cursor(dictionary=True)
+        query = """
+                        SELECT id, name, album_id, genre_id
+                        FROM track
+                        """
+        cursor.execute(query)
+        for row in cursor:
+            album = dizionario_album[row["album_id"]]
+            track = Track(row['id'], row['name'], album, row['genre_id'])
+            result.append(track)
         cursor.close()
         conn.close()
         return result

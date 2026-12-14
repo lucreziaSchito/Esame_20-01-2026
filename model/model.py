@@ -5,15 +5,30 @@ class Model:
     def __init__(self):
         self._graph = nx.Graph()
         self._artists_list = []
+        self._dizionario_artisti = {}
         self.load_all_artists()
+        self._lista_albums = []
+        self._dizionario_album = {}
+
+    def get_album(self):
+        self._lista_albums = DAO.get_all_albums(self._dizionario_artisti)
+        for album in self._lista_albums:
+            self._dizionario_album[album.id] = album
 
     def load_all_artists(self):
         self._artists_list = DAO.get_all_artists()
-        print(f"Artisti: {self._artists_list}")
+        for artista in self._artists_list:
+            self._dizionario_artisti[artista.id] = artista
 
     def load_artists_with_min_albums(self, min_albums):
-        pass
+        lista_artisti_interesse = []
+        for artista in self._artists_list:
+            if int(artista.counter) >= int(min_albums):
+                lista_artisti_interesse.append(artista)
+        return lista_artisti_interesse
 
-    def build_graph(self):
-        pass
 
+    def build_graph(self, valore):
+        self._graph.clear() #IMPORTANTISSIMO !!
+        self._graph.add_nodes_from(self.load_artists_with_min_albums(min_albums=valore))
+        return self._graph
