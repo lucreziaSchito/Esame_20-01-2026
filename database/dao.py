@@ -20,7 +20,7 @@ class DAO:
                 """
         cursor.execute(query)
         for row in cursor:
-            artist = Artist(id=row['id'], name=row['name'], counter=row['count'])
+            artist = Artist(id=row['id'], name=row['name'], counter=row['count'],generi=set())
             result.append(artist)
         cursor.close()
         conn.close()
@@ -28,10 +28,9 @@ class DAO:
 
 
     @staticmethod
-    def get_all_archi():
+    def get_all_archi(dizionario_artisti):
 
         conn = DBConnect.get_connection()
-        result = {}
         cursor = conn.cursor(dictionary=True)
         query = """
                 SELECT distinct(a.id), t.genre_id
@@ -40,14 +39,14 @@ class DAO:
                 """
         cursor.execute(query)
         for row in cursor:
-            if row["id"] not in result:
-                result[row["id"]] = [row["genre_id"]]
+            if row["id"] not in dizionario_artisti:
+                pass
             else :
-                result[row["id"]].append(row["genre_id"])
+                dizionario_artisti[row["id"]].generi.add(row["genre_id"])
 
         cursor.close()
         conn.close()
-        return result
+        return
 
     '''
         @staticmethod

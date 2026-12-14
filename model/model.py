@@ -31,16 +31,14 @@ class Model:
     def build_graph(self, valore):
         self._graph.clear() #IMPORTANTISSIMO !!
         self._graph.add_nodes_from(self.load_artists_with_min_albums(min_albums=valore))
-        generi_per_artista = DAO.get_all_archi()
-        for a in generi_per_artista:
-            if a not in self.lista_artisti_interesse:
-                generi_per_artista[a] = []
-        for artista1 in generi_per_artista:
-            for artista2 in generi_per_artista:
+        DAO.get_all_archi(self._dizionario_artisti)
+        for a1 in self.lista_artisti_interesse:
+            for a2 in self.lista_artisti_interesse:
                 peso = 0
-                for genere in generi_per_artista[artista1]:
-                    if genere in generi_per_artista[artista2] and artista1<artista2 :
-                        peso += 1
-                self._graph.add_edge(artista1, artista2, weight=peso)
-
+                if a1<a2:
+                    for genere in a1.generi:
+                        if genere in a2.generi:
+                            peso += 1
+                    if peso>0:  #aggiungo solo se c'è una connessione
+                        self._graph.add_edge(a1, a2, weight=peso)
         return self._graph

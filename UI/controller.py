@@ -11,10 +11,16 @@ class Controller:
         if self._view.txtNumAlbumMin.value == "" :
             self._view.show_alert("Inserire un numero di album adeguato (intero maggiore di zero)")
         grafo = self._model.build_graph(self._view.txtNumAlbumMin.value)
-        print(grafo) ##
+        n_nodi = len(grafo.nodes)
+        n_archi = len(grafo.edges)
+        self._view.txt_result.controls.clear()
+        self._view.txt_result.controls.append(ft.Text(f"Grafo creato: {n_nodi} nodi (artisti), {n_archi} archi"))
         self._view.ddArtist.disabled = False
         self._fill_dropdown(self._view.txtNumAlbumMin.value)
         self._view.btnArtistsConnected.disabled = False
+        self._view.txtMaxArtists.disabled = False
+        self._view.txtMinDuration.disabled = False
+        self._view.btnSearchArtists.disabled = False
         self._view.update_page()
 
     def _fill_dropdown(self, valore):
@@ -24,14 +30,20 @@ class Controller:
         nodes = self._model.load_artists_with_min_albums(valore)
         if nodes is not None:
             for a in nodes:
-                # key = id (come stringa), text = nome mostrato
+                # key = id , text = nome mostrato
                 self._view.ddArtist.options.append(ft.dropdown.Option(key=str(a.id), text=a.name))
 
         self._view.ddArtist.update()
 
     def handle_connected_artists(self, e):
-        if self._view.ddArtist.value is None:
+        valore = self._view.ddArtist.value
+        if valore is None:
             self._view.show_alert("Selezionare un artista prima di proseguire")
+        artista = self._model._dizionario_artisti[int(valore)]
+        self._view.txt_result.controls.clear()
+        self._view.txt_result.controls.append(ft.Text(f"Artisti direttamente collegati all'artista {artista}"))
+        for vicino in self._model._graph.neighbors(artista) :
+            peso = self._model._graph[artista][vicino]["weight"]
+            self._view.txt_result.controls.append(ft.Text(f"{vicino} - Numero di generi in comune: {peso}"))
 
-
-
+        # manca l'ordinamento
